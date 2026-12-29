@@ -1,0 +1,1486 @@
+
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>احــمــد ابـو مـحـمـد — محول العملات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       Design Tokens & Liquid-Glass Theme
+       ========================================================================= */
+    :root {
+      --bg-base: #06070b;
+      --glass-bg: rgba(255, 255, 255, 0.055);
+      --glass-bg-strong: rgba(255, 255, 255, 0.095);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --gold-1: #fde68a;
+      --gold-2: #f59e0b;
+      --gold-3: #b45309;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --active-bg: rgba(245, 158, 11, 0.15);
+      --active-border: rgba(251, 191, 36, 0.65);
+      --ok: #22c55e;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.18), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(217, 119, 6, 0.09), transparent 42%),
+        var(--bg-base);
+      color: var(--text-main);
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    /* =========================================================================
+       Splash Screen (Fixed 7000ms, No Click-to-Skip, 3D Spinning Gold Coin)
+       ========================================================================= */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.22), transparent 56%),
+        #06070b;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      cursor: default;
+    }
+
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 24px;
+    }
+
+    .gold-coin-stage {
+      width: 104px;
+      height: 104px;
+      perspective: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gold-coin-3d {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: coinSpin3D 2.6s linear infinite;
+      box-shadow:
+        0 0 32px rgba(251, 191, 36, 0.45),
+        0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      background:
+        radial-gradient(circle at 30% 25%, #fffbeb 0%, #fde68a 26%, #f59e0b 65%, #92400e 100%);
+      border: 3px solid rgba(254, 243, 199, 0.85);
+    }
+
+    .coin-face::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(120, 53, 15, 0.55);
+    }
+
+    .coin-face.back {
+      transform: rotateY(180deg);
+    }
+
+    .coin-symbol {
+      font-size: 38px;
+      font-weight: 900;
+      color: #451a03;
+      text-shadow: 0 1px 0 rgba(255, 251, 235, 0.7);
+      line-height: 1;
+    }
+
+    .splash-text {
+      font-size: clamp(26px, 7.5vw, 42px);
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(110deg, #b45309 0%, #fde68a 35%, #ffffff 50%, #f59e0b 68%, #92400e 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.45));
+      transform: scale(0.62);
+      opacity: 0;
+      animation:
+        splashZoomIn 6.6s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+        goldShimmer 2.8s linear infinite;
+      text-align: center;
+      padding: 0 18px;
+      will-change: transform, opacity;
+    }
+
+    @keyframes coinSpin3D {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    @keyframes splashZoomIn {
+      0% { transform: scale(0.62); opacity: 0; }
+      12% { opacity: 1; }
+      100% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* =========================================================================
+       Borderless Floating Pull-to-Refresh Arrow
+       ========================================================================= */
+    #ptrArrow {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      z-index: 600;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -28px) scale(0.75);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #ptrArrow.spinning svg {
+      animation: ptrSpin 0.75s linear infinite;
+    }
+
+    @keyframes ptrSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* =========================================================================
+       App Shell & Header (Separated Flex Row for Action Buttons)
+       ========================================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 14px 14px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .app-header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      padding: 12px 14px 14px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      backdrop-filter: blur(18px);
+      z-index: 2;
+    }
+
+    .header-actions {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .icon-btn {
+      position: static;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--gold-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .alert-badge-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold-1);
+      box-shadow: 0 0 8px var(--gold-2);
+      display: none;
+    }
+
+    .alert-badge-dot.has-alerts {
+      display: block;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(22px, 6.2vw, 30px);
+      font-weight: 900;
+      line-height: 1.2;
+      background: linear-gradient(110deg, #d97706, #fde68a 45%, #ffffff 55%, #f59e0b);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 4s linear infinite;
+      filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.35));
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    .live-dot.offline {
+      background: var(--gold-2);
+      box-shadow: 0 0 10px var(--gold-2);
+    }
+
+    /* =========================================================================
+       Converter View (5 Fixed Slots, LTR Row Layout)
+       ========================================================================= */
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    .slots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .currency-row {
+      display: flex;
+      flex-direction: row;
+      direction: ltr;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .currency-row.active {
+      background: var(--active-bg);
+      border-color: var(--active-border);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.2);
+    }
+
+    .amount-box {
+      flex: 1;
+      min-width: 0;
+      height: 52px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .amount-text {
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .currency-row.active .amount-text {
+      color: var(--gold-1);
+    }
+
+    .badge-box {
+      width: clamp(120px, 31vw, 142px);
+      flex-shrink: 0;
+      height: 52px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: row;
+      direction: rtl;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .badge-flag {
+      width: 26px;
+      height: 18px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .badge-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+
+    .badge-code {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-name {
+      font-size: 9.8px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .badge-arrow {
+      font-size: 10px;
+      color: var(--gold-1);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       3-Column Numeric Keypad (No Math Operators)
+       ========================================================================= */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      direction: ltr;
+      margin-top: auto;
+    }
+
+    .key-btn {
+      height: 52px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--glass-bg);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .key-btn.fn {
+      color: var(--gold-1);
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(251, 191, 36, 0.25);
+    }
+
+    .key-btn.zero {
+      grid-column: 1 / -1;
+    }
+
+    /* =========================================================================
+       Global Gold View ("سعر الذهب")
+       ========================================================================= */
+    .glass-card {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-1);
+    }
+
+    .gold-input, .gold-select {
+      width: 100%;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .karat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .karat-btn {
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .karat-btn.active {
+      color: #1c1203;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      border-color: #fde68a;
+    }
+
+    .gold-result-box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(146, 64, 14, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      text-align: center;
+    }
+
+    .gold-result-val {
+      font-size: clamp(24px, 7vw, 34px);
+      font-weight: 900;
+      color: var(--gold-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gold-apply-btn {
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, #fde68a, #f59e0b, #b45309);
+      color: #1c1203;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       Strictly Borderless Bottom Navigation (2 Items)
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 400;
+      height: 76px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: center;
+      background: linear-gradient(to top, rgba(6, 7, 11, 0.98) 55%, rgba(6, 7, 11, 0.78) 85%, transparent);
+      border: none;
+      box-shadow: none;
+      padding-bottom: env(safe-area-inset-bottom, 6px);
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      outline: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 16px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.2s ease;
+    }
+
+    .nav-item.active {
+      color: var(--gold-1);
+      transform: translateY(-2px);
+    }
+
+    .nav-item:active {
+      transform: scale(0.94);
+    }
+
+    /* =========================================================================
+       Full-Screen Glass Currency Picker & Alerts Modal
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      display: none;
+      flex-direction: column;
+      background: rgba(6, 7, 11, 0.94);
+      backdrop-filter: blur(22px);
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--gold-1);
+    }
+
+    .close-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--glass-bg-strong);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 0 14px;
+      outline: none;
+    }
+
+    .picker-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 16px;
+    }
+
+    .picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+    }
+
+    .picker-item.selected {
+      border-color: var(--active-border);
+      background: var(--active-bg);
+    }
+
+    .picker-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 1200;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(24, 18, 6, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: var(--gold-1);
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform 0.28s ease;
+      pointer-events: none;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-banner.show {
+      transform: translate(-50%, 0);
+    }
+
+    .alert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+    }
+
+    .del-btn {
+      border: none;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+
+
+<style id="fix-layout-patch">
+  html, body {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+  }
+  .app, .app-shell, .main-content, #converterView {
+    padding-bottom: 110px !important;
+    gap: 6px !important;
+  }
+  .app-header {
+    padding: 10px 12px !important;
+  }
+  .brand-title {
+    font-size: 19px !important;
+  }
+  .brand-sub, .status-pill {
+    margin: 2px 0 !important;
+  }
+  .slots {
+    gap: 5px !important;
+  }
+  .currency-row {
+    padding: 5px 8px !important;
+    min-height: 48px !important;
+    border-radius: 14px !important;
+  }
+  .amount-box {
+    font-size: 18px !important;
+    padding: 2px 6px !important;
+  }
+  .keypad, .keypad-grid {
+    direction: ltr !important;
+    gap: 5px !important;
+    margin-top: 4px !important;
+  }
+  .key, .keypad button, .key-zero, .zero, [data-key="0"] {
+    height: 42px !important;
+    min-height: 42px !important;
+    font-size: 17px !important;
+    border-radius: 12px !important;
+  }
+  .bottom-nav {
+    height: 62px !important;
+    z-index: 60 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+</style>
+
+</head>
+<body>
+  <!-- Splash Screen: 7000ms fixed duration, NO click-to-skip -->
+  <div id="splashScreen" role="dialog" aria-label="شاشة الترحيب">
+    <div class="splash-stack">
+      <div class="gold-coin-stage" aria-hidden="true">
+        <div class="gold-coin-3d">
+          <div class="coin-face"><span class="coin-symbol">★</span></div>
+          <div class="coin-face back"><span class="coin-symbol">$</span></div>
+        </div>
+      </div>
+      <div class="splash-text">المطور احـمـد</div>
+    </div>
+  </div>
+
+  <!-- Borderless Floating Pull-to-Refresh Arrow -->
+  <div id="ptrArrow" aria-hidden="true">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <polyline points="21 3 21 9 15 9" />
+    </svg>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <!-- Main App Shell -->
+  <main class="app-shell" id="appShell">
+    <header class="app-header">
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="alertsBtn" title="تنبيهات الأسعار" aria-label="تنبيهات الأسعار">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span class="alert-badge-dot" id="alertDot"></span>
+        </button>
+        <button type="button" class="icon-btn" id="refreshBtn" title="تحديث الأسعار" aria-label="تحديث الأسعار">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+      <h1 class="brand-title">احــمــد ابـو مـحـمـد</h1>
+      <p class="brand-subtitle">صرافة وتحويل جميع العمل</p>
+      <div class="live-pill">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="statusText">مباشر • جاري التحميل</span>
+      </div>
+    </header>
+
+    <!-- Converter View ("تصريف") -->
+    <section class="view-panel active" id="converterView" aria-label="تصريف العملات">
+      <div class="slots-list" id="slotsList"></div>
+
+      <div class="keypad" id="keypad" aria-label="لوحة الأرقام">
+        <button type="button" class="key-btn fn" data-key="C">C</button>
+        <button type="button" class="key-btn fn" data-key="BACK">⌫</button>
+        <button type="button" class="key-btn fn" data-key=".">.</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn zero" data-key="0">0</button>
+      </div>
+    </section>
+
+    <!-- Global Gold View ("سعر الذهب") -->
+    <section class="view-panel" id="goldView" aria-label="سعر الذهب العالمي">
+      <div class="glass-card">
+        <div class="card-label">وزن الذهب (بالغرام)</div>
+        <input type="number" step="any" min="0" id="goldGramsInput" class="gold-input" value="10" />
+
+        <div class="card-label">العيار</div>
+        <div class="karat-row">
+          <button type="button" class="karat-btn active" data-karat="24">عيار 24</button>
+          <button type="button" class="karat-btn" data-karat="21">عيار 21</button>
+          <button type="button" class="karat-btn" data-karat="18">عيار 18</button>
+        </div>
+
+        <div class="card-label">العملة المطلوبة</div>
+        <select id="goldCurrencySelect" class="gold-select"></select>
+
+        <div class="gold-result-box">
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;">القيمة التقديرية الإجمالية</div>
+          <div class="gold-result-val" id="goldResultVal">0</div>
+          <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;" id="goldGramRateText"></div>
+        </div>
+
+        <button type="button" class="gold-apply-btn" id="applyGoldToConverter">تحويل النتيجة إلى المحول</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Strictly Borderless Bottom Navigation (2 Items) -->
+  <nav class="bottom-nav" aria-label="التنقل السفلي">
+    <button type="button" class="nav-item active" id="navConvert" data-view="converterView">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v10" />
+        <path d="M9.5 10.5h5" />
+        <path d="M9.5 14h5" />
+      </svg>
+      <span>تصريف</span>
+    </button>
+    <button type="button" class="nav-item" id="navGold" data-view="goldView">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 18.5h15l-2.2-6.5H6.7L4.5 18.5z" fill="rgba(251,191,36,0.2)" />
+        <path d="M7.6 12L9.4 6.5h5.2l1.8 5.5" />
+        <path d="M8.5 15.5h7" />
+      </svg>
+      <span>سعر الذهب</span>
+    </nav>
+
+  <!-- Full-Screen Glass Currency Picker (Excludes XAU_21, XAU_24, XAG) -->
+  <div class="modal-overlay" id="pickerModal" role="dialog" aria-label="اختيار العملة">
+    <div class="modal-top">
+      <h2 class="modal-title">كل العملات</h2>
+      <button type="button" class="close-btn" id="closePickerBtn">إغلاق</button>
+    </div>
+    <input type="search" id="pickerSearch" class="search-input" placeholder="ابحث باسم العملة أو الرمز (USD, EUR, SAR, SYP)..." />
+    <div class="picker-list" id="pickerList"></div>
+  </div>
+
+  <!-- Price Alerts Modal -->
+  <div class="modal-overlay" id="alertsModal" role="dialog" aria-label="تنبيهات الأسعار">
+    <div class="modal-top">
+      <h2 class="modal-title">تنبيهات فرق السعر</h2>
+      <button type="button" class="close-btn" id="closeAlertsBtn">إغلاق</button>
+    </div>
+    <div class="glass-card">
+      <div class="card-label">إضافة تنبيه جديد (مقابل USD)</div>
+      <select id="alertCurrencySelect" class="gold-select"></select>
+      <input type="number" step="any" id="alertTargetInput" class="gold-input" placeholder="السعر المستهدف..." />
+      <button type="button" class="gold-apply-btn" id="addAlertBtn">حفظ التنبيه</button>
+    </div>
+    <div class="picker-list" id="alertsList"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       Splash Screen Timer (7000ms fixed, NO click-to-skip, 8200ms error guard)
+       ========================================================================= */
+    (function setupSplashTimer() {
+      let dismissed = false;
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        const el = document.getElementById("splashScreen");
+        if (el) el.classList.add("hide");
+      }
+      function emergencyDismissOnError() {
+        const el = document.getElementById("splashScreen");
+        if (el) {
+          el.classList.add("hide");
+          el.style.display = "none";
+        }
+      }
+      window.addEventListener("error", () => setTimeout(emergencyDismissOnError, 8200));
+      window.addEventListener("unhandledrejection", () => setTimeout(emergencyDismissOnError, 8200));
+      setTimeout(dismissSplash, 7000);
+    })();
+
+    /* =========================================================================
+       Currency Catalog (Excluded: XAU_21, XAU_24, XAG)
+       ========================================================================= */
+    const CURRENCIES = [
+      { code: "SYP_NEW", name: "ليرة سوري جديدة", ratePerUsd: 145 },
+      { code: "SYP_OLD", name: "ليرة سوري قديمة", ratePerUsd: 14500 },
+      { code: "USD", name: "دولار أمريكي", ratePerUsd: 1 },
+      { code: "TRY", name: "ليرة تركية", ratePerUsd: 51.6562 },
+      { code: "EUR", name: "يورو", ratePerUsd: 0.936437 },
+      { code: "SAR", name: "ريال سعودي", ratePerUsd: 3.75 },
+      { code: "AED", name: "درهم إماراتي", ratePerUsd: 3.6725 },
+      { code: "GBP", name: "جنيه إسترليني", ratePerUsd: 0.79 },
+      { code: "KWD", name: "دينار كويتي", ratePerUsd: 0.307 },
+      { code: "QAR", name: "ريال قطري", ratePerUsd: 3.64 },
+      { code: "EGP", name: "جنيه مصري", ratePerUsd: 50.5 },
+      { code: "JOD", name: "دينار أردني", ratePerUsd: 0.709 },
+      { code: "CHF", name: "فرنك سويسري", ratePerUsd: 0.88 },
+      { code: "CAD", name: "دولار كندي", ratePerUsd: 1.42 },
+      { code: "AUD", name: "دولار أسترالي", ratePerUsd: 1.56 },
+      { code: "JPY", name: "ين ياباني", ratePerUsd: 156 },
+      { code: "CNY", name: "يوان صيني", ratePerUsd: 7.25 }
+    ];
+
+    const EXCLUDED_METALS = new Set(["XAU_21", "XAU_24", "XAG"]);
+
+    const STORAGE_KEYS = {
+      slots: "ahmad_slots_v1",
+      rates: "ahmad_rates_v1",
+      alerts: "ahmad_alerts_v1",
+      goldOunceUsd: "ahmad_gold_ounce_usd_v1"
+    };
+
+    let ratesMap = loadRates();
+    let slots = loadSlots();
+    let activeSlotIndex = 2;
+    let activeInputRaw = "100";
+    let pickerSlotIndex = null;
+    let goldKarat = 24;
+    let goldOunceUsd = loadGoldOunce();
+    let alerts = loadAlerts();
+
+    function loadRates() {
+      const base = {};
+      CURRENCIES.forEach(c => { base[c.code] = c.ratePerUsd; });
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.rates) || "null");
+        if (saved && typeof saved === "object") {
+          Object.keys(saved).forEach(k => {
+            if (!EXCLUDED_METALS.has(k) && typeof saved[k] === "number" && saved[k] > 0) {
+              base[k] = saved[k];
+            }
+          });
+        }
+      } catch (_) {}
+      return base;
+    }
+
+    function loadSlots() {
+      const fallback = ["SYP_NEW", "SYP_OLD", "USD", "TRY", "EUR"];
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.slots) || "null");
+        if (Array.isArray(saved) && saved.length === 5) {
+          return saved.map((code, i) =>
+            EXCLUDED_METALS.has(code) || !ratesMap[code] ? fallback[i] : code
+          );
+        }
+      } catch (_) {}
+      return fallback;
+    }
+
+    function loadGoldOunce() {
+      try {
+        const v = parseFloat(localStorage.getItem(STORAGE_KEYS.goldOunceUsd) || "2650");
+        return Number.isFinite(v) && v > 0 ? v : 2650;
+      } catch (_) {
+        return 2650;
+      }
+    }
+
+    function loadAlerts() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.alerts) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function getCurrencyMeta(code) {
+      return CURRENCIES.find(c => c.code === code) || { code, name: code, ratePerUsd: 1 };
+    }
+
+    /* =========================================================================
+       Flag SVG Renderer (Syrian Flag with 3 Red Stars)
+       ========================================================================= */
+    function renderFlagSVG(code) {
+      if (code === "SYP_NEW" || code === "SYP_OLD") {
+        return `
+          <svg width="26" height="18" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+            <rect width="30" height="6.67" y="0" fill="#007a3d" />
+            <rect width="30" height="6.67" y="6.67" fill="#ffffff" />
+            <rect width="30" height="6.67" y="13.33" fill="#000000" />
+            <polygon points="7.5,7.8 8.1,9.5 9.9,9.5 8.4,10.6 9,12.3 7.5,11.2 6,12.3 6.6,10.6 5.1,9.5 6.9,9.5" fill="#ce1126" />
+            <polygon points="15,7.8 15.6,9.5 17.4,9.5 15.9,10.6 16.5,12.3 15,11.2 13.5,12.3 14.1,10.6 12.6,9.5 14.4,9.5" fill="#ce1126" />
+            <polygon points="22.5,7.8 23.1,9.5 24.9,9.5 23.4,10.6 24,12.3 22.5,11.2 21,12.3 21.6,10.6 20.1,9.5 21.9,9.5" fill="#ce1126" />
+          </svg>`;
+      }
+      const emojiMap = {
+        USD: "🇺🇸", TRY: "🇹🇷", EUR: "🇪🇺", SAR: "🇸🇦", AED: "🇦🇪",
+        GBP: "🇬🇧", KWD: "🇰🇼", QAR: "🇶🇦", EGP: "🇪🇬", JOD: "🇯🇴",
+        CHF: "🇨🇭", CAD: "🇨🇦", AUD: "🇦🇺", JPY: "🇯🇵", CNY: "🇨🇳"
+      };
+      return `<span style="font-size:14px;line-height:1;">${emojiMap[code] || "🌐"}</span>`;
+    }
+
+    /* =========================================================================
+       Toast & Formatting
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove("show"), 2400);
+    }
+
+    function formatAmount(val) {
+      if (!Number.isFinite(val)) return "0";
+      if (Math.abs(val) >= 1000) {
+        return val.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      }
+      return val.toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+
+    /* =========================================================================
+       Render 5 Converter Slots (LTR Row: Amount Left, Badge Right)
+       ========================================================================= */
+    function renderSlots() {
+      const container = document.getElementById("slotsList");
+      const baseCode = slots[activeSlotIndex] || "USD";
+      const baseRate = ratesMap[baseCode] || 1;
+      const numericInput = parseFloat(activeInputRaw);
+      const safeInput = Number.isFinite(numericInput) ? numericInput : 0;
+      const amountInUsd = safeInput / baseRate;
+
+      container.innerHTML = slots.map((code, idx) => {
+        const meta = getCurrencyMeta(code);
+        const isActive = idx === activeSlotIndex;
+        const displayAmt = isActive
+          ? activeInputRaw
+          : formatAmount(amountInUsd * (ratesMap[code] || 1));
+
+        return `
+          <div class="currency-row ${isActive ? "active" : ""}" data-idx="${idx}">
+            <div class="amount-box" data-action="select-slot" data-idx="${idx}">
+              <span class="amount-text">${displayAmt}</span>
+            </div>
+            <div class="badge-box" data-action="open-picker" data-idx="${idx}">
+              <div class="badge-flag">${renderFlagSVG(code)}</div>
+              <div class="badge-meta">
+                <span class="badge-code">${meta.code}</span>
+                <span class="badge-name">${meta.name}</span>
+              </div>
+              <span class="badge-arrow">▾</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    /* =========================================================================
+       3-Column Keypad Logic
+       ========================================================================= */
+    document.getElementById("keypad").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-key]");
+      if (!btn) return;
+      const key = btn.getAttribute("data-key");
+
+      if (key === "C") {
+        activeInputRaw = "0";
+      } else if (key === "BACK") {
+        activeInputRaw = activeInputRaw.length > 1 ? activeInputRaw.slice(0, -1) : "0";
+      } else if (key === ".") {
+        if (!activeInputRaw.includes(".")) activeInputRaw += ".";
+      } else {
+        if (activeInputRaw === "0") activeInputRaw = key;
+        else if (activeInputRaw.length < 14) activeInputRaw += key;
+      }
+      renderSlots();
+    });
+
+    document.getElementById("slotsList").addEventListener("click", (e) => {
+      const pickerTrigger = e.target.closest('[data-action="open-picker"]');
+      if (pickerTrigger) {
+        pickerSlotIndex = parseInt(pickerTrigger.getAttribute("data-idx"), 10);
+        openPicker();
+        return;
+      }
+      const slotTrigger = e.target.closest('[data-action="select-slot"]');
+      if (slotTrigger) {
+        const idx = parseInt(slotTrigger.getAttribute("data-idx"), 10);
+        if (idx !== activeSlotIndex) {
+          const prevCode = slots[activeSlotIndex];
+          const prevRate = ratesMap[prevCode] || 1;
+          const usdVal = (parseFloat(activeInputRaw) || 0) / prevRate;
+          const newCode = slots[idx];
+          const newVal = usdVal * (ratesMap[newCode] || 1);
+          activeSlotIndex = idx;
+          activeInputRaw = newVal ? String(Number(newVal.toFixed(4))) : "0";
+          renderSlots();
+        }
+      }
+    });
+
+    /* =========================================================================
+       Full-Screen Glass Currency Picker (Excluding XAU/XAG)
+       ========================================================================= */
+    function openPicker() {
+      const modal = document.getElementById("pickerModal");
+      const search = document.getElementById("pickerSearch");
+      search.value = "";
+      renderPickerList("");
+      modal.classList.add("open");
+    }
+
+    function renderPickerList(query) {
+      const q = (query || "").trim().toLowerCase();
+      const currentCode = slots[pickerSlotIndex];
+      const filtered = CURRENCIES.filter(c =>
+        !EXCLUDED_METALS.has(c.code) &&
+        (c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
+      );
+
+      document.getElementById("pickerList").innerHTML = filtered.map(c => `
+        <div class="picker-item ${c.code === currentCode ? "selected" : ""}" data-code="${c.code}">
+          <div class="picker-left">
+            <div class="badge-flag">${renderFlagSVG(c.code)}</div>
+            <div>
+              <div style="font-weight:900;font-size:14px;">${c.name}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">${c.code}</div>
+            </div>
+          </div>
+          <span style="color:var(--gold-1);font-weight:900;">${c.code === currentCode ? "✓" : ""}</span>
+        </div>`).join("");
+    }
+
+    document.getElementById("pickerSearch").addEventListener("input", (e) => {
+      renderPickerList(e.target.value);
+    });
+
+    document.getElementById("pickerList").addEventListener("click", (e) => {
+      const item = e.target.closest("[data-code]");
+      if (!item || pickerSlotIndex === null) return;
+      slots[pickerSlotIndex] = item.getAttribute("data-code");
+      localStorage.setItem(STORAGE_KEYS.slots, JSON.stringify(slots));
+      document.getElementById("pickerModal").classList.remove("open");
+      renderSlots();
+    });
+
+    document.getElementById("closePickerBtn").addEventListener("click", () => {
+      document.getElementById("pickerModal").classList.remove("open");
+    });
+
+    /* =========================================================================
+       Global Gold View ("سعر الذهب")
+       ========================================================================= */
+    function initGoldSelect() {
+      const sel = document.getElementById("goldCurrencySelect");
+      sel.innerHTML = CURRENCIES.filter(c => !EXCLUDED_METALS.has(c.code))
+        .map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`)
+        .join("");
+      sel.value = "USD";
+    }
+
+    function updateGoldCalculation() {
+      const grams = Math.max(0, parseFloat(document.getElementById("goldGramsInput").value) || 0);
+      const code = document.getElementById("goldCurrencySelect").value || "USD";
+      const purity = goldKarat / 24;
+      const gramUsd = (goldOunceUsd / 31.1034768) * purity;
+      const total = grams * gramUsd * (ratesMap[code] || 1);
+
+      document.getElementById("goldResultVal").textContent = `${formatAmount(total)} ${code}`;
+      document.getElementById("goldGramRateText").textContent =
+        `سعر الغرام عيار ${goldKarat}: ${formatAmount(gramUsd * (ratesMap[code] || 1))} ${code}`;
+    }
+
+    document.querySelectorAll(".karat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".karat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        goldKarat = parseInt(btn.getAttribute("data-karat"), 10) || 24;
+        updateGoldCalculation();
+      });
+    });
+
+    document.getElementById("goldGramsInput").addEventListener("input", updateGoldCalculation);
+    document.getElementById("goldCurrencySelect").addEventListener("change", updateGoldCalculation);
+
+    document.getElementById("applyGoldToConverter").addEventListener("click", () => {
+      const grams = Math.max(0, parseFloat(document.getElementById("goldGramsInput").value) || 0);
+      const code = document.getElementById("goldCurrencySelect").value || "USD";
+      const gramUsd = (goldOunceUsd / 31.1034768) * (goldKarat / 24);
+      const total = grams * gramUsd * (ratesMap[code] || 1);
+
+      if (!slots.includes(code)) {
+        slots[0] = code;
+        localStorage.setItem(STORAGE_KEYS.slots, JSON.stringify(slots));
+      }
+      activeSlotIndex = slots.indexOf(code);
+      activeInputRaw = total ? String(Number(total.toFixed(2))) : "0";
+      switchView("converterView");
+      renderSlots();
+      showToast("تم نقل قيمة الذهب إلى المحول");
+    });
+
+    /* =========================================================================
+       Bottom Navigation
+       ========================================================================= */
+    function switchView(viewId) {
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add("active");
+
+      document.getElementById("navConvert").classList.toggle("active", viewId === "converterView");
+      document.getElementById("navGold").classList.toggle("active", viewId === "goldView");
+    }
+
+    document.getElementById("navConvert").addEventListener("click", () => switchView("converterView"));
+    document.getElementById("navGold").addEventListener("click", () => {
+      switchView("goldView");
+      updateGoldCalculation();
+    });
+
+    /* =========================================================================
+       Price Alerts
+       ========================================================================= */
+    function initAlertSelect() {
+      const sel = document.getElementById("alertCurrencySelect");
+      sel.innerHTML = CURRENCIES.filter(c => !EXCLUDED_METALS.has(c.code) && c.code !== "USD")
+        .map(c => `<option value="${c.code}">${c.name} (${c.code})</option>`)
+        .join("");
+    }
+
+    function renderAlerts() {
+      const dot = document.getElementById("alertDot");
+      dot.classList.toggle("has-alerts", alerts.length > 0);
+      const list = document.getElementById("alertsList");
+      if (!alerts.length) {
+        list.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:12px;">لا توجد تنبيهات محفوظة</div>`;
+        return;
+      }
+      list.innerHTML = alerts.map((a, i) => `
+        <div class="alert-row">
+          <span><strong>${a.code}</strong> عند <strong>${a.target}</strong> مقابل USD</span>
+          <button type="button" class="del-btn" data-del="${i}">حذف</button>
+        </div>`).join("");
+    }
+
+    function checkPriceAlerts() {
+      const triggered = alerts.filter(a => {
+        const cur = ratesMap[a.code];
+        return typeof cur === "number" && Math.abs(cur - a.target) / a.target <= 0.01;
+      });
+      if (triggered.length) {
+        showToast(`تنبيه سعر: ${triggered.map(t => t.code).join("، ")} قريب من الهدف`);
+      }
+    }
+
+    document.getElementById("alertsBtn").addEventListener("click", () => {
+      renderAlerts();
+      document.getElementById("alertsModal").classList.add("open");
+    });
+
+    document.getElementById("closeAlertsBtn").addEventListener("click", () => {
+      document.getElementById("alertsModal").classList.remove("open");
+    });
+
+    document.getElementById("addAlertBtn").addEventListener("click", () => {
+      const code = document.getElementById("alertCurrencySelect").value;
+      const target = parseFloat(document.getElementById("alertTargetInput").value);
+      if (!Number.isFinite(target) || target <= 0) {
+        showToast("أدخل سعراً مستهدفاً صحيحاً");
+        return;
+      }
+      alerts.push({ code, target });
+      localStorage.setItem(STORAGE_KEYS.alerts, JSON.stringify(alerts));
+      document.getElementById("alertTargetInput").value = "";
+      renderAlerts();
+      showToast("تم حفظ التنبيه");
+    });
+
+    document.getElementById("alertsList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del]");
+      if (!btn) return;
+      const idx = parseInt(btn.getAttribute("data-del"), 10);
+      alerts.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEYS.alerts, JSON.stringify(alerts));
+      renderAlerts();
+    });
+
+    /* =========================================================================
+       Live Exchange Rates Fetch + Borderless Pull-to-Refresh
+       ========================================================================= */
+    function formatNowTime() {
+      return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function refreshRates(silent) {
+      const arrow = document.getElementById("ptrArrow");
+      const dot = document.getElementById("liveDot");
+      const statusText = document.getElementById("statusText");
+      if (arrow) {
+        arrow.style.opacity = "1";
+        arrow.style.transform = "translate(-50%, 10px) scale(1)";
+        arrow.classList.add("spinning");
+      }
+
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+        if (!res.ok) throw new Error("Network error");
+        const data = await res.json();
+        if (data && data.rates) {
+          Object.keys(data.rates).forEach(code => {
+            if (!EXCLUDED_METALS.has(code) && typeof data.rates[code] === "number" && data.rates[code] > 0) {
+              ratesMap[code] = data.rates[code];
+            }
+          });
+          localStorage.setItem(STORAGE_KEYS.rates, JSON.stringify(ratesMap));
+          dot.classList.remove("offline");
+          statusText.textContent = `مباشر • ${formatNowTime()}`;
+        }
+        if (!silent) showToast("تم تحديث أسعار العملات");
+      } catch (_) {
+        dot.classList.add("offline");
+        statusText.textContent = `محفوظ • ${formatNowTime()}`;
+        if (!silent) showToast("تم استخدام الأسعار المحفوظة");
+      } finally {
+        renderSlots();
+        updateGoldCalculation();
+        checkPriceAlerts();
+        if (arrow) {
+          setTimeout(() => {
+            arrow.classList.remove("spinning");
+            arrow.style.opacity = "0";
+            arrow.style.transform = "translate(-50%, -28px) scale(0.75)";
+          }, 350);
+        }
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", () => refreshRates(false));
+
+    (function initPullToRefresh() {
+      let startY = 0;
+      let pulling = false;
+      const arrow = document.getElementById("ptrArrow");
+
+      window.addEventListener("touchstart", (e) => {
+        if (window.scrollY <= 0 && e.touches.length === 1) {
+          startY = e.touches[0].clientY;
+          pulling = true;
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!pulling) return;
+        const delta = e.touches[0].clientY - startY;
+        if (delta > 12 && window.scrollY <= 0) {
+          const progress = Math.min(delta / 95, 1);
+          arrow.style.opacity = String(progress);
+          arrow.style.transform = `translate(-50%, ${-24 + progress * 38}px) scale(${0.75 + progress * 0.3})`;
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchend", (e) => {
+        if (!pulling) return;
+        pulling = false;
+        const delta = (e.changedTouches[0]?.clientY || startY) - startY;
+        if (delta > 75 && window.scrollY <= 0) {
+          refreshRates(false);
+        } else {
+          arrow.style.opacity = "0";
+          arrow.style.transform = "translate(-50%, -28px) scale(0.75)";
+        }
+      }, { passive: true });
+    })();
+
+    /* =========================================================================
+       Initial Boot
+       ========================================================================= */
+    initGoldSelect();
+    initAlertSelect();
+    renderAlerts();
+    renderSlots();
+    updateGoldCalculation();
+    document.getElementById("statusText").textContent = `مباشر • ${formatNowTime()}`;
+    refreshRates(true);
+  </script>
+</body>
+</html>
+
